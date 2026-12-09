@@ -1,0 +1,15 @@
+{
+  "name": "taskflow-workspace",
+  "version": "1.0.0",
+  "description": "TaskFlow — Collaborative Kanban Workspace (MERN)",
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:full-server": "npm run dev --prefix server",
+    "dev:full-client": "npm run dev --prefix client",
+    "test:full": "npm run test --prefix server"
+  },
+  "keywords": ["mern", "kanban", "react", "mongodb", "express", "tailwind", "jwt"],
+  "author": "",
+  "license": "MIT"
+}
