@@ -127,6 +127,25 @@ export default function App() {
     }
   };
 
+  // Delete Board
+  const handleDeleteBoard = async () => {
+    if (!activeBoard) return;
+    if (!window.confirm(`Delete board "${activeBoard.title}" and all its tasks?`)) return;
+    try {
+      await axios.delete(`${API_URL}/boards/${activeBoard._id}`, authHeader);
+      const remaining = boards.filter((b) => b._id !== activeBoard._id);
+      setBoards(remaining);
+      if (remaining.length > 0) {
+        setActiveBoard(remaining[0]);
+      } else {
+        setActiveBoard(null);
+        setTasks([]);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error deleting board');
+    }
+  };
+
   // Create Task
   const handleCreateTask = async (e) => {
     e.preventDefault();
@@ -321,6 +340,15 @@ export default function App() {
             >
               + New Board
             </button>
+            {activeBoard && (
+              <button
+                onClick={handleDeleteBoard}
+                className="px-2.5 py-1.5 text-xs bg-red-50 hover:bg-red-100 text-red-600 rounded border border-red-200 font-medium"
+                title="Delete current board"
+              >
+                Delete Board
+              </button>
+            )}
           </div>
         </div>
 
