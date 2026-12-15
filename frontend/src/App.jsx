@@ -83,6 +83,9 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
+      if (err.response?.status === 401) {
+        handleLogout();
+      }
     }
   };
 
@@ -93,6 +96,9 @@ export default function App() {
       setTasks(res.data);
     } catch (err) {
       console.error(err);
+      if (err.response?.status === 401) {
+        handleLogout();
+      }
     }
   };
 
@@ -328,11 +334,15 @@ export default function App() {
               }}
               className="px-3 py-1.5 text-sm bg-slate-100 border border-slate-300 rounded font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              {boards.map((b) => (
-                <option key={b._id} value={b._id}>
-                  {b.title}
-                </option>
-              ))}
+              {boards.length === 0 ? (
+                <option value="">No boards yet</option>
+              ) : (
+                boards.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.title}
+                  </option>
+                ))
+              )}
             </select>
             <button
               onClick={() => setShowNewBoardModal(true)}

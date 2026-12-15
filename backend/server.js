@@ -23,34 +23,52 @@ app.get('/', (req, res) => {
   res.json({ message: 'TaskFlow Minimal API is running' });
 });
 
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', dbState: mongoose.connection.readyState });
+});
+
 const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
-  try {
-    let mongoUri = process.env.MONGO_URI;
+let connectionPromise = null;
 
-    if (!mongoUri || mongoUri.trim() === '') {
-      console.log('No MONGO_URI provided. Initializing in-memory MongoDB for local dev...');
-      const { MongoMemoryServer } = await import('mongodb-memory-server');
-      const memoryServer = await MongoMemoryServer.create();
-      mongoUri = memoryServer.getUri();
-      console.log(`In-memory MongoDB started: ${mongoUri}`);
-    }
+export const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+  if (!connectionPromise) {
+    connectionPromise = (async () => {
+      let mongoUri = process.env.MONGO_URI;
 
-    await mongoose.connect(mongoUri);
-    console.log('MongoDB connected successfully');
+      if (!mongoUri || mongoUri.trim() === '') {
+        console.log('No MONGO_URI provided. Initializing in-memory MongoDB for local dev...');
+        const { MongoMemoryServer } = await import('mongodb-memory-server');
+        const memoryServer = await MongoMemoryServer.create();
+        mongoUri = memoryServer.getUri();
+        console.log(`In-memory MongoDB started: ${mongoUri}`);
+      }
 
-    if (!process.env.VERCEL) {
+      await mongoose.connect(mongoUri);
+      console.log('MongoDB connected successfully');
+      return mongoose.connection;
+    })().catch((err) => {
+      connectionPromise = null;
+      throw err;
+    });
+  }
+  return connectionPromise;
+};
+
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+  connectDB()
+    .then(() => {
       app.listen(PORT, () => {
         console.log(`Server running on http://localhost:${PORT}`);
       });
-    }
-  } catch (err) {
-    console.error('Database connection error:', err.message);
-    process.exit(1);
-  }
-};
-
-startServer();
+    })
+    .catch((err) => {
+      console.error('Database connection error:', err.message);
+      process.exit(1);
+    });
+}
 
 export default app;
