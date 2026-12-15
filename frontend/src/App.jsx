@@ -365,7 +365,8 @@ export default function App() {
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowNewTaskModal(true)}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded shadow-sm transition"
+            disabled={!activeBoard}
+            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             + Add Task
           </button>
@@ -382,77 +383,96 @@ export default function App() {
       </header>
 
       {/* Main Kanban Workspace */}
-      <main className="flex-1 p-6 overflow-x-auto">
-        <div className="flex gap-6 max-w-6xl mx-auto items-start">
-          {columns.map((status) => {
-            // Step 5: Filter cards into their respective columns in the UI
-            const columnTasks = tasks.filter((task) => task.status === status);
-
-            return (
-              <div
-                key={status}
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, status)}
-                className="flex-1 bg-slate-200/70 p-4 rounded-xl border border-slate-300/80 min-h-[500px] flex flex-col"
+      <main className="flex-1 p-6 overflow-x-auto flex flex-col">
+        {!activeBoard ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-16">
+            <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200 max-w-sm">
+              <h2 className="text-lg font-bold text-slate-800 mb-2">
+                No Boards Available
+              </h2>
+              <p className="text-xs text-slate-500 mb-5">
+                All boards were deleted. Create a new board to start organizing your tasks.
+              </p>
+              <button
+                onClick={() => setShowNewBoardModal(true)}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded shadow transition"
               >
-                {/* Column Header */}
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-300">
-                  <h2 className="font-bold text-slate-700 text-sm">{status}</h2>
-                  <span className="text-xs font-semibold px-2 py-0.5 bg-white text-slate-600 rounded-full shadow-sm">
-                    {columnTasks.length}
-                  </span>
-                </div>
+                + Create New Board
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex gap-6 max-w-6xl w-full mx-auto items-start">
+            {columns.map((status) => {
+              // Step 5: Filter cards into their respective columns in the UI
+              const columnTasks = tasks.filter((task) => task.status === status);
 
-                {/* Cards List */}
-                <div className="space-y-3 flex-1">
-                  {columnTasks.map((task) => (
-                    <div
-                      key={task._id}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, task._id)}
-                      className="bg-white p-3 rounded-lg shadow-sm border border-slate-200 cursor-grab active:cursor-grabbing hover:shadow transition"
-                    >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                            task.priority === 'High'
-                              ? 'bg-red-100 text-red-700'
-                              : task.priority === 'Medium'
-                              ? 'bg-amber-100 text-amber-700'
-                              : 'bg-emerald-100 text-emerald-700'
-                          }`}
-                        >
-                          {task.priority}
-                        </span>
-                        <button
-                          onClick={() => handleDeleteTask(task._id)}
-                          className="text-slate-400 hover:text-red-500 text-xs px-1"
-                          title="Delete card"
-                        >
-                          ✕
-                        </button>
+              return (
+                <div
+                  key={status}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, status)}
+                  className="flex-1 bg-slate-200/70 p-4 rounded-xl border border-slate-300/80 min-h-[500px] flex flex-col"
+                >
+                  {/* Column Header */}
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-300">
+                    <h2 className="font-bold text-slate-700 text-sm">{status}</h2>
+                    <span className="text-xs font-semibold px-2 py-0.5 bg-white text-slate-600 rounded-full shadow-sm">
+                      {columnTasks.length}
+                    </span>
+                  </div>
+
+                  {/* Cards List */}
+                  <div className="space-y-3 flex-1">
+                    {columnTasks.map((task) => (
+                      <div
+                        key={task._id}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, task._id)}
+                        className="bg-white p-3 rounded-lg shadow-sm border border-slate-200 cursor-grab active:cursor-grabbing hover:shadow transition"
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                              task.priority === 'High'
+                                ? 'bg-red-100 text-red-700'
+                                : task.priority === 'Medium'
+                                ? 'bg-amber-100 text-amber-700'
+                                : 'bg-emerald-100 text-emerald-700'
+                            }`}
+                          >
+                            {task.priority}
+                          </span>
+                          <button
+                            onClick={() => handleDeleteTask(task._id)}
+                            className="text-slate-400 hover:text-red-500 text-xs px-1"
+                            title="Delete card"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <h3 className="text-sm font-semibold text-slate-800">
+                          {task.title}
+                        </h3>
+                        {task.description && (
+                          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                            {task.description}
+                          </p>
+                        )}
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-800">
-                        {task.title}
-                      </h3>
-                      {task.description && (
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                          {task.description}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
 
-                  {columnTasks.length === 0 && (
-                    <div className="h-24 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center text-xs text-slate-400">
-                      Drag cards here
-                    </div>
-                  )}
+                    {columnTasks.length === 0 && (
+                      <div className="h-24 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center text-xs text-slate-400">
+                        Drag cards here
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       {/* New Task Modal */}
