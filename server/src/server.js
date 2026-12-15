@@ -71,8 +71,8 @@ const PORT = process.env.PORT || 5000;
 // Export app for testing
 export default app;
 
-// Run server only if executed directly
-if (process.env.NODE_ENV !== 'test') {
+// Run server only if executed directly (skip during tests or Vercel serverless)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   connectDB().then(() => {
     app.listen(PORT, () => {
       console.log(`TaskFlow Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);

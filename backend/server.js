@@ -40,9 +40,11 @@ const startServer = async () => {
     await mongoose.connect(mongoUri);
     console.log('MongoDB connected successfully');
 
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
+    if (!process.env.VERCEL) {
+      app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+      });
+    }
   } catch (err) {
     console.error('Database connection error:', err.message);
     process.exit(1);
